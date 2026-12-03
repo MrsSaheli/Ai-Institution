@@ -8,7 +8,6 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.config import settings
 from app.engine.counsellor import AGENT_NAME, handle_message
 from app.engine.memory import SESSIONS, VAPI_INDEX, get_session, new_session
 from app.knowledge.catalog import COURSE_BY_ID
@@ -26,7 +25,6 @@ class StartIn(BaseModel):
 
 class MessageIn(BaseModel):
     text: str
-    mode: str = "engine"   # engine | llm
 
 
 class LinkIn(BaseModel):
@@ -53,8 +51,7 @@ def start(body: StartIn) -> dict[str, Any]:
     if body.channel == "text":
         s.add("assistant", GREETING)
     T.run(s, "save_conversation", {})
-    return {**view(s), "greeting": GREETING if body.channel == "text" else None,
-            "llm_available": bool(settings.openai_api_key)}
+    return {**view(s), "greeting": GREETING if body.channel == "text" else None}
 
 
 @router.post("/{sid}/messages")
@@ -67,16 +64,7 @@ def message(sid: str, body: MessageIn) -> dict[str, Any]:
     text = body.text.strip()[:2000]
     if not text:
         raise HTTPException(400, "Empty message")
-    if body.mode == "llm" and settings.openai_api_key:
-        from app.engine.llm_agent import handle_message_llm
-        try:
-            out = handle_message_llm(s, text)
-        except Exception as e:  # noqa: BLE001 — never lose the student's turn: fall back to the engine
-            s.transcript.pop()  # remove the user line; engine re-adds it
-            out = handle_message(s, text)
-            out["llm_error"] = str(e)[:200]
-    else:
-        out = handle_message(s, text)
+    out = handle_message(s, text)
     return {**out, "state": view(s)}
 
 
