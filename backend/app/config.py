@@ -32,15 +32,6 @@ class Settings:
         default_factory=lambda: os.getenv("VAPI_WEBHOOK_SECRET")
     )
 
-    # Gemini LLM configuration
-    gemini_api_key: str | None = field(
-        default_factory=lambda: os.getenv("GEMINI_API_KEY")
-    )
-    gemini_model: str = field(
-        default_factory=lambda: os.getenv(
-            "GEMINI_MODEL", "gemini-2.5-flash"
-        )
-    )
 
     cors_origins: list[str] = field(
         default_factory=lambda: _list(
