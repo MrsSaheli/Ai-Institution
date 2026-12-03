@@ -101,8 +101,15 @@ def test_voice_events_record_transcript_and_end():
 
 def test_text_api_and_dashboard():
     s = client.post("/api/sessions", json={"channel": "text"}).json()
-    r = client.post(f"/api/sessions/{s['session_id']}/messages", json={"text": "What is the fee for MBA?"}).json()
+    assert "llm_available" not in s
+    r = client.post(
+        f"/api/sessions/{s['session_id']}/messages",
+        json={"text": "What is the fee for MBA?", "mode": "llm"},
+    ).json()
     assert "8,11,800" in r["replies"][0]["text"] and r["current_agent"] == "primary"
+    assert not any("Gemini" in step for step in r["decision_path"])
+    public_config = client.get("/api/public/config").json()
+    assert "llm_text_mode" not in public_config
     assert client.post(f"/api/sessions/{s['session_id']}/end").json()["outcome"] == "resolved_by_primary"
     o = client.get("/api/dashboard/overview").json()
     assert o["conversations"] >= 1 and "transfer_rate" in o
