@@ -1,5 +1,5 @@
-"""Backend tools (Part 15). The same functions serve the Vapi voice agents (via /api/vapi/tools),
-the optional LLM text mode and the deterministic decision engine. Every call is logged."""
+"""Backend tools (Part 15). The same functions serve the Vapi voice agents (via /api/vapi/tools)
+and the deterministic decision engine. Every call is logged."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def _kb(category: str) -> list[dict[str, Any]]:
 
 
 def _profile_from_args(s: Session, a: dict[str, Any]) -> None:
-    """Merge structured arguments the LLM passes into the session profile (no repeat questions later)."""
+    """Merge structured tool arguments into the session profile (no repeat questions later)."""
     p = s.profile
     mapping = {"marks_12": "marks_12", "class12_percentage": "marks_12", "marks_ug": "marks_ug", "graduation_percentage": "marks_ug",
                "qualification": "qualification", "stream": "stream", "ug_degree": "ug_degree", "name": "name", "cgpa": "cgpa",
