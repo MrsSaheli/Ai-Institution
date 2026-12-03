@@ -20,7 +20,7 @@ Browser (Next.js on Vercel)
 |---|---|
 | `backend/app/knowledge/catalog.py` | 85 programmes with official eligibility rules (structured) and the official 2026 fee schedule. Every item carries its source URL and verification date. |
 | `backend/app/knowledge/kb.py` | 37 facts (campus, hostel, contacts, admissions, lateral entry, placements…) with a verification status, plus the full **Scholarship Policy 2026-27** structured for calculation. |
-| `backend/app/engine/` | `parsing` (facts from free text), `intents` (multi-label, 37 categories plus sub-intents and underlying concern), `eligibility`, `recommend`, `finance`, `escalation`, `counsellor` (primary agent, trees A–Z), `specialist`, `llm_agent` (optional). |
+| `backend/app/engine/` | `parsing` (facts from free text), `intents` (multi-label, 37 categories plus sub-intents and underlying concern), `eligibility`, `recommend`, `finance`, `escalation`, `counsellor` (primary agent, trees A–Z), `specialist`. |
 | `backend/app/tools/registry.py` | The 29 backend tools (every tool from Part 15 plus `calculate_percentage`, `check_lateral_entry`, `get_handoff_context`, `create_specialist_case`, `analyze_message`, `get_knowledge`). Every call is logged to `tool_logs`. |
 | `backend/app/prompts.py` | System prompts for both agents (the decision trees in prompt form). |
 | `backend/scripts/setup_vapi.py` | Creates the tools, both assistants and the squad with native **handoff** in your Vapi org (or writes them to `vapi/*.json` with `--dry-run`). |
@@ -106,9 +106,6 @@ Without any keys you get the full typed counsellor, specialist transfer, dashboa
 2. Env var `NEXT_PUBLIC_API_URL=https://adamas-counsellor-api.onrender.com`. Deploy.
 3. Add the Vercel URL to `CORS_ORIGINS` on Render (`*.vercel.app` previews are already allowed).
 
-### Optional: LLM for typed replies
-Set `OPENAI_API_KEY` on Render. The counsellor page then shows a "Use LLM for typed replies" switch that runs the same prompts and tools as voice. If the model call fails, the decision engine answers instead.
-
 ## Testing
 
 - `pytest -q` runs 145 tests: 131 conversation scenarios covering every category in Part 18 (course discovery, eligibility, qualifications, subjects, marks, gap years, diploma/lateral, comparisons, fees, scholarships, placement, careers, parents, confusion, financial objections, complaints, university comparisons, process, hostel, campus, documents, unknowns, repeated questions, Hinglish/Banglish, context memory, complex and exceptional cases, transfer requests, closing). The other 14 test tools, the Vapi webhook flow (tool calls → evaluation → transfer → specialist `get_handoff_context`), transfer *failures* (unjustified transfers refused), API and dashboard.
@@ -117,10 +114,10 @@ Set `OPENAI_API_KEY` on Render. The counsellor page then shows a "Use LLM for ty
 
 ## Honest limitations
 
-- **BILEKSA reference repo:** `github.com/MrKrishnenduMalick/bileksa-hvac-demo` could not be read (private or renamed), so the design follows ESTARA's patterns: one tool gateway shared by voice and a simulated text channel, tool-call logging, and Vapi sync scripts.
+- **BILEKSA reference repo:** `github.com/MrKrishnenduMalick/bileksa-hvac-demo` could not be read (private or renamed), so the design follows ESTARA's patterns: one tool gateway shared by voice and the rule-based text channel, tool-call logging, and Vapi sync scripts.
 - **Voice is untested against a live Vapi org.** The Vapi integration was written against Vapi's documented shapes but hasn't been run against a live Vapi org from here, because no keys were available. Check `setup_vapi.py` output on first run. The webhook handlers are covered by tests that use Vapi's payload format.
-- **Who builds the voice replies:** in voice mode the LLM composes the replies, guided by the prompt. Facts and rules are enforced by the tools (eligibility, maths, fees, scholarships, escalation approval), but phrasing quality depends on the model.
+- **Who builds the voice replies:** in voice mode the Vapi-configured voice assistant composes the replies, guided by its assistant prompt. Facts and rules are enforced by the tools (eligibility, maths, fees, scholarships, escalation approval), but phrasing quality depends on the model.
 - **No application-status lookup:** the agent is not connected to the university's application system and says so instead of pretending.
 - **In-memory sessions:** live sessions are held in memory on the backend (persisted to Supabase on every turn), so run a single Render instance.
-- **Multilingual:** the text engine understands Hinglish/Banglish keywords in Latin script. Native-script Hindi/Bengali works only through the voice LLM.
+- **Multilingual:** the text engine understands Hinglish/Banglish keywords in Latin script. Native-script Hindi/Bengali is not currently supported by the typed-chat parser.
 - **The ~1% transfer rate is a design target, not a guarantee.** The dashboard measures the real rate.
