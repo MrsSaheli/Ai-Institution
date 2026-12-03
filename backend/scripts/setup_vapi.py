@@ -31,28 +31,62 @@ API = "https://api.vapi.ai"
 OUT = pathlib.Path(__file__).resolve().parents[2] / "vapi"
 
 ASSISTANT_NAME = "Tara - Adamas Admission Counsellor"
-VOICE_ID = "Neha"
+VOICE_PROVIDER = "11labs"
+# Vapi retired its legacy Neha voice on 2026-03-01. This is its documented default replacement.
+VOICE_ID = "Lw21wLjWqPPaL3TcYWek"
 
 
-def check_response(response: httpx.Response, action: str) -> None:
-    """Print the actual Vapi response when an API request fails."""
+def redact_payload(value: object) -> object:
+    """Return a JSON-safe copy with credentials and secret values redacted."""
+
+    sensitive_parts = (
+        "secret",
+        "token",
+        "api_key",
+        "apikey",
+        "authorization",
+        "password",
+        "credential",
+    )
+
+    if isinstance(value, dict):
+        return {
+            key: (
+                "<REDACTED>"
+                if any(part in str(key).casefold() for part in sensitive_parts)
+                else redact_payload(item)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [redact_payload(item) for item in value]
+    return value
+
+
+def check_response(
+    response: httpx.Response,
+    action: str,
+    request_payload: dict | None = None,
+) -> None:
+    """Print actionable, credential-redacted diagnostics for Vapi API errors."""
 
     if response.is_error:
-        print("\n" + "=" * 65)
+        print("\\n" + "=" * 65)
         print("VAPI REQUEST FAILED")
         print("ACTION:", action)
-        print("STATUS:", response.status_code)
+        print("HTTP STATUS:", response.status_code)
         print("URL:", response.request.url)
-        print("RESPONSE BODY:")
+        print("VAPI RESPONSE BODY:")
+        print(response.text or "<empty response body>")
 
-        try:
-            print(json.dumps(response.json(), indent=2))
-        except Exception:
-            print(response.text)
+        if request_payload is not None:
+            print("REQUEST PAYLOAD (secrets redacted):")
+            print(json.dumps(redact_payload(request_payload), indent=2))
 
         print("=" * 65)
-
-        response.raise_for_status()
+        raise SystemExit(
+            f"Error: Vapi rejected '{action}' with HTTP {response.status_code}."
+        )
 
 
 def function_tool(
@@ -125,7 +159,7 @@ def assistant_payload(
         },
 
         "voice": {
-            "provider": "vapi",
+            "provider": VOICE_PROVIDER,
             "voiceId": VOICE_ID,
         },
 
@@ -148,7 +182,11 @@ def assistant_payload(
         ],
 
         "maxDurationSeconds": 900,
-        "backgroundDenoisingEnabled": True,
+        "backgroundSpeechDenoisingPlan": {
+            "smartDenoisingPlan": {
+                "enabled": True,
+            }
+        },
 
         "startSpeakingPlan": {
             "waitSeconds": 0.4,
@@ -349,7 +387,7 @@ def main() -> None:
 
                 action = "Create Tara assistant"
 
-            check_response(response, action)
+            check_response(response, action, request_payload=payload)
 
             assistant_id = response.json()["id"]
 
