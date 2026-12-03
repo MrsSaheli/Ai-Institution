@@ -71,7 +71,7 @@ def check_response(
     """Print actionable, credential-redacted diagnostics for Vapi API errors."""
 
     if response.is_error:
-        print("\\n" + "=" * 65)
+        print("\n" + "=" * 65)
         print("VAPI REQUEST FAILED")
         print("ACTION:", action)
         print("HTTP STATUS:", response.status_code)
@@ -257,6 +257,7 @@ def main() -> None:
             encoding="utf-8",
         )
 
+        print(f"Backend tools included: {len(names)}")
         print(f"Definitions saved to: {OUT}")
 
         if not private_key:
@@ -406,16 +407,9 @@ def main() -> None:
             print("=" * 65)
 
     except httpx.RequestError as exc:
-
-        print("\nNETWORK ERROR:")
+        print("\\nNETWORK ERROR:")
         print(str(exc))
-        raise
-
-    except httpx.HTTPStatusError:
-
-        print("\nVapi rejected the request.")
-        print("Use the error response printed above to diagnose it.")
-        raise
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
