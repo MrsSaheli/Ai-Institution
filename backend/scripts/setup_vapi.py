@@ -2,11 +2,14 @@
 """Create/update one Vapi assistant (Tara) with all backend tools.
 
 Run from backend/:
-    $env:VAPI_PRIVATE_KEY="..."
-    $env:VAPI_WEBHOOK_SECRET="..."
+
+PowerShell:
+    $env:VAPI_PRIVATE_KEY="YOUR_VAPI_PRIVATE_KEY"
+    $env:VAPI_WEBHOOK_SECRET="YOUR_RENDER_WEBHOOK_SECRET"
     python scripts/setup_vapi.py --server-url https://adamas-counsellor-api.onrender.com
 
-Use --dry-run to write JSON definitions without calling Vapi.
+Dry run:
+    python scripts/setup_vapi.py --server-url https://adamas-counsellor-api.onrender.com --dry-run
 """
 
 from __future__ import annotations
@@ -32,31 +35,41 @@ VOICE_ID = "Neha"
 
 
 def check_response(response: httpx.Response, action: str) -> None:
-    """Display useful Vapi error details instead of a generic traceback."""
+    """Print the actual Vapi response when an API request fails."""
 
     if response.is_error:
-        print("\n" + "=" * 60)
-        print(f"VAPI REQUEST FAILED: {action}")
-        print("HTTP STATUS:", response.status_code)
-        print("ENDPOINT:", response.request.url)
+        print("\n" + "=" * 65)
+        print("VAPI REQUEST FAILED")
+        print("ACTION:", action)
+        print("STATUS:", response.status_code)
+        print("URL:", response.request.url)
         print("RESPONSE BODY:")
+
         try:
             print(json.dumps(response.json(), indent=2))
         except Exception:
             print(response.text)
 
-        print("=" * 60)
-        raise RuntimeError(f"Vapi rejected the request: {action}")
+        print("=" * 65)
+
+        response.raise_for_status()
 
 
-def function_tool(name: str, server_url: str, secret: str | None) -> dict:
+def function_tool(
+    name: str,
+    server_url: str,
+    secret: str | None,
+) -> dict:
+
     server = {
         "url": f"{server_url}/api/vapi/tools",
         "timeoutSeconds": 20,
     }
 
     if secret:
-        server["headers"] = {"x-vapi-secret": secret}
+        server["headers"] = {
+            "x-vapi-secret": secret,
+        }
 
     return {
         "type": "function",
@@ -79,10 +92,14 @@ def assistant_payload(
     secret: str | None,
 ) -> dict:
 
-    server = {"url": f"{server_url}/api/vapi/events"}
+    server = {
+        "url": f"{server_url}/api/vapi/events",
+    }
 
     if secret:
-        server["headers"] = {"x-vapi-secret": secret}
+        server["headers"] = {
+            "x-vapi-secret": secret,
+        }
 
     first_message = (
         "Hello! I'm Tara, the AI admission counsellor for Adamas University. "
@@ -92,6 +109,7 @@ def assistant_payload(
 
     return {
         "name": ASSISTANT_NAME,
+
         "model": {
             "provider": "openai",
             "model": "gpt-4o-mini",
@@ -105,35 +123,51 @@ def assistant_payload(
             "toolIds": tool_ids,
             "tools": [],
         },
+
         "voice": {
             "provider": "vapi",
             "voiceId": VOICE_ID,
         },
+
         "transcriber": {
             "provider": "deepgram",
             "model": "nova-3",
             "language": "multi",
         },
+
         "firstMessageMode": "assistant-speaks-first",
         "firstMessage": first_message,
+
         "server": server,
+
         "serverMessages": [
             "end-of-call-report",
             "status-update",
             "transcript",
             "tool-calls",
         ],
+
         "maxDurationSeconds": 900,
         "backgroundDenoisingEnabled": True,
-        "startSpeakingPlan": {"waitSeconds": 0.4},
-        "stopSpeakingPlan": {"numWords": 2},
+
+        "startSpeakingPlan": {
+            "waitSeconds": 0.4,
+        },
+
+        "stopSpeakingPlan": {
+            "numWords": 2,
+        },
+
         "analysisPlan": {
-            "summaryPlan": {"enabled": True}
+            "summaryPlan": {
+                "enabled": True,
+            }
         },
     }
 
 
 def main() -> None:
+
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -151,7 +185,7 @@ def main() -> None:
 
     server_url = args.server_url.rstrip("/")
     secret = os.getenv("VAPI_WEBHOOK_SECRET")
-    key = os.getenv("VAPI_PRIVATE_KEY")
+    private_key = os.getenv("VAPI_PRIVATE_KEY")
 
     OUT.mkdir(exist_ok=True)
 
@@ -162,11 +196,14 @@ def main() -> None:
         for name in names
     }
 
-    # Dry run or missing private key
-    if args.dry_run or not key:
+    # Generate JSON only when dry-run is requested or API key is missing.
+    if args.dry_run or not private_key:
 
         (OUT / "tools.json").write_text(
-            json.dumps(list(tool_bodies.values()), indent=2),
+            json.dumps(
+                list(tool_bodies.values()),
+                indent=2,
+            ),
             encoding="utf-8",
         )
 
@@ -182,26 +219,28 @@ def main() -> None:
             encoding="utf-8",
         )
 
-        print(f"Wrote definitions to: {OUT}")
+        print(f"Definitions saved to: {OUT}")
 
-        if not key:
-            print("VAPI_PRIVATE_KEY not set. No API changes were made.")
+        if not private_key:
+            print("VAPI_PRIVATE_KEY is missing.")
+            print("No Vapi API changes were made.")
 
         return
 
     headers = {
-        "Authorization": f"Bearer {key}",
+        "Authorization": f"Bearer {private_key}",
     }
 
     try:
+
         with httpx.Client(
             base_url=API,
             headers=headers,
             timeout=30,
         ) as client:
 
-            # 1. Get existing tools
-            print("\nFetching existing Vapi tools...")
+            # STEP 1: Fetch existing tools.
+            print("\nSTEP 1: Fetching existing Vapi tools...")
 
             response = client.get(
                 "/tool",
@@ -217,41 +256,43 @@ def main() -> None:
                 and item.get("function", {}).get("name")
             }
 
-            # 2. Create or update backend tools
-            tool_ids = {}
+            # STEP 2: Create or update tools.
+            print("\nSTEP 2: Synchronizing backend tools...")
+
+            tool_ids: dict[str, str] = {}
 
             for name, payload in tool_bodies.items():
 
                 if name in existing_tools:
 
-                    action = f"Update tool: {name}"
-
                     response = client.patch(
                         f"/tool/{existing_tools[name]}",
                         json={
-                            k: v
-                            for k, v in payload.items()
-                            if k != "type"
+                            key: value
+                            for key, value in payload.items()
+                            if key != "type"
                         },
                     )
 
-                else:
+                    action = f"Update tool: {name}"
 
-                    action = f"Create tool: {name}"
+                else:
 
                     response = client.post(
                         "/tool",
                         json=payload,
                     )
 
+                    action = f"Create tool: {name}"
+
                 check_response(response, action)
 
                 tool_ids[name] = response.json()["id"]
 
-                print(f"OK tool {name}: {tool_ids[name]}")
+                print(f"OK: {name} -> {tool_ids[name]}")
 
-            # 3. Find existing Tara assistant
-            print("\nFetching existing assistants...")
+            # STEP 3: Find existing Tara assistant.
+            print("\nSTEP 3: Finding Tara assistant...")
 
             response = client.get(
                 "/assistant",
@@ -269,25 +310,26 @@ def main() -> None:
                 None,
             )
 
-            # 4. Build assistant configuration
+            # STEP 4: Build and save assistant payload.
             payload = assistant_payload(
                 [tool_ids[name] for name in names],
                 server_url,
                 secret,
             )
 
-            # Save payload locally for inspection
             (OUT / "primary_assistant.json").write_text(
                 json.dumps(payload, indent=2),
                 encoding="utf-8",
             )
 
-            # 5. Create or update Tara
+            # STEP 5: Create or update Tara.
             if existing_assistant:
 
                 assistant_id = existing_assistant["id"]
 
-                print(f"\nUpdating existing assistant: {assistant_id}")
+                print(
+                    f"\nSTEP 4: Updating existing Tara: {assistant_id}"
+                )
 
                 response = client.patch(
                     f"/assistant/{assistant_id}",
@@ -298,7 +340,7 @@ def main() -> None:
 
             else:
 
-                print("\nCreating Tara assistant...")
+                print("\nSTEP 4: Creating Tara assistant...")
 
                 response = client.post(
                     "/assistant",
@@ -311,23 +353,30 @@ def main() -> None:
 
             assistant_id = response.json()["id"]
 
-            print("\n" + "=" * 60)
-            print("SUCCESS: TARA ASSISTANT SYNCHRONIZED")
-            print("=" * 60)
+            print("\n" + "=" * 65)
+            print("TARA SYNCHRONIZATION SUCCESSFUL")
+            print("=" * 65)
 
-            print(f"Assistant ID: {assistant_id}")
-            print(f"Tools attached: {len(tool_ids)}")
-            print("\nAdd/update this Render environment variable:")
+            print("Assistant name:", ASSISTANT_NAME)
+            print("Assistant ID:", assistant_id)
+            print("Tools attached:", len(tool_ids))
+
+            print("\nUpdate this Render environment variable:")
             print(f"VAPI_PRIMARY_ASSISTANT_ID={assistant_id}")
 
             print("\nNo Squad or specialist assistant was created.")
+            print("=" * 65)
 
     except httpx.RequestError as exc:
-        print("\nNETWORK ERROR:", str(exc))
+
+        print("\nNETWORK ERROR:")
+        print(str(exc))
         raise
 
-    except RuntimeError as exc:
-        print("\nSETUP STOPPED:", str(exc))
+    except httpx.HTTPStatusError:
+
+        print("\nVapi rejected the request.")
+        print("Use the error response printed above to diagnose it.")
         raise
 
 
