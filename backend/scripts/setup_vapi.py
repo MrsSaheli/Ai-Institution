@@ -330,12 +330,13 @@ def main() -> None:
 
                 print(f"OK: {name} -> {tool_ids[name]}")
 
-            # STEP 3: Find existing Tara assistant.
+            # STEP 3: Find existing Tara assistant. Use the largest supported page
+            # so a prior Tara record is less likely to be missed and duplicated.
             print("\nSTEP 3: Finding Tara assistant...")
 
             response = client.get(
                 "/assistant",
-                params={"limit": 200},
+                params={"limit": 1000},
             )
 
             check_response(response, "Fetch existing assistants")
