@@ -21,7 +21,5 @@ services:
         sync: false
       - key: VAPI_WEBHOOK_SECRET
         generateValue: true
-      - key: OPENAI_API_KEY
-        sync: false
       - key: CORS_ORIGINS
         value: http://localhost:3000
