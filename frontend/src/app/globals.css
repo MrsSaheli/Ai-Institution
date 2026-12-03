@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #172554;
+  --color-ink-soft: #34446f;
+  --color-marigold: #c58a2b;
+  --color-marigold-soft: #fbf2df;
+  --color-paper: #f6f7fb;
+  --color-line: #e4e7ef;
+  --color-slate: #697386;
+  --color-teal: #0f766e;
+  --color-teal-soft: #def4ee;
+  --color-rose: #b8404a;
+  --color-rose-soft: #f7e3e5;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+html { background: #f6f7fb; color: var(--color-ink); }
+body {
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  background: radial-gradient(ellipse at 8% 0%, rgba(230,190,119,.15), transparent 32rem),
+              radial-gradient(ellipse at 95% 8%, rgba(49,75,133,.08), transparent 34rem), #f6f7fb;
+}
+h1,h2,h3 { font-family: var(--font-display); letter-spacing: -.025em; line-height: 1.15; }
+:focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 3px; border-radius: 6px; }
+button,input,select { transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+button:not(:disabled):active { transform: translateY(1px); }
+.ring-voice { box-shadow: 0 0 0 calc(4px + var(--v,0) * 22px) color-mix(in srgb,var(--color-marigold) 24%,transparent); transition: box-shadow 120ms linear, transform 160ms ease; }
+.msg p + p { margin-top: .5rem; }
+::selection { background: #f3dfb8; color: #172554; }
+@media (prefers-reduced-motion: reduce) { .ring-voice,button,input,select { transition: none; } * { scroll-behavior: auto !important; } }

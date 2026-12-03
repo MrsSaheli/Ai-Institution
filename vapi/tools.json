@@ -1,0 +1,1169 @@
+[
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "analyze_message",
+      "description": "Run the decision engine on the student's latest message: intents, underlying concern, extracted facts, missing info and the decision tree to follow.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "calculate_percentage",
+      "description": "Exact percentage from marks obtained and total.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "obtained": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "12",
+              "ug"
+            ]
+          }
+        },
+        "required": [
+          "obtained",
+          "total"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "check_eligibility",
+      "description": "Deterministically check a student against the official eligibility rules for a programme. Never decide eligibility yourself.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "Course name or id as the student said it, e.g. 'B.Tech CSE AI ML', 'BBA', 'MBA'"
+          },
+          "qualification": {
+            "type": "string",
+            "enum": [
+              "class12",
+              "graduate",
+              "diploma",
+              "postgraduate"
+            ]
+          },
+          "stream": {
+            "type": "string",
+            "enum": [
+              "science",
+              "commerce",
+              "arts"
+            ]
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Class 12 subjects, lowercase, e.g. ['physics','chemistry','mathematics']"
+          },
+          "marks_12": {
+            "type": "number",
+            "description": "Class 12 aggregate percentage"
+          },
+          "marks_ug": {
+            "type": "number",
+            "description": "Graduation aggregate percentage"
+          },
+          "ug_degree": {
+            "type": "string",
+            "description": "Degree and subject, e.g. 'bsc physics', 'bcom', 'btech cse'"
+          },
+          "subject_marks": {
+            "type": "object",
+            "description": "Per-subject percentages, e.g. {'mathematics': 62}"
+          },
+          "entrance_scores": {
+            "type": "object",
+            "description": "Optional: jee_main_rank, wbjee_rank, cat_percentile, mat_percentile, auat_percent, clat_score, gate_score"
+          },
+          "open_schooling": {
+            "type": "boolean"
+          },
+          "marks_obtained": {
+            "type": "number"
+          },
+          "marks_total": {
+            "type": "number"
+          },
+          "gap_years": {
+            "type": "number"
+          },
+          "failed_subject": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "course"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "check_lateral_entry",
+      "description": "Check B.Tech 2nd-year lateral entry (diploma / B.Sc with Maths) against the official regulation.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "qualification": {
+            "type": "string",
+            "enum": [
+              "diploma",
+              "graduate"
+            ]
+          },
+          "marks": {
+            "type": "number"
+          },
+          "cgpa": {
+            "type": "number"
+          },
+          "ug_degree": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "compare_courses",
+      "description": "Side-by-side comparison of 2-3 programmes for this student.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "courses"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "create_specialist_case",
+      "description": "Specialist only: record a formal case (exception review, migration equivalence, grievance, callback) for the admissions office.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_type": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "contact_preference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_type",
+          "details"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "evaluate_escalation",
+      "description": "Ask the escalation engine whether a transfer is genuinely justified. Call BEFORE any transfer. Usually the answer is no.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "issue": {
+            "type": "string",
+            "description": "e.g. exception_request, migration_credit_decision, refund_dispute, formal_grievance, harassment, ragging"
+          },
+          "reason": {
+            "type": "string",
+            "description": "explicit_request | exceptional_admission_decision | official_authority_required | unresolved_after_attempts | high_risk"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_admission_information",
+      "description": "Verified admission facts by topic: routes, entrance, documents, gap, lateral, migration, international, payment.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_admission_process",
+      "description": "Step-by-step admission process for a programme (entrance tests included).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "Course name or id as the student said it, e.g. 'B.Tech CSE AI ML', 'BBA', 'MBA'"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_application_information",
+      "description": "How to apply, the portal, booking amount guidance and whether application status can be checked.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_campus_information",
+      "description": "Verified campus, location, safety and student-life facts.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_career_information",
+      "description": "Typical career paths and further study for a programme (general guidance).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "Course name or id as the student said it, e.g. 'B.Tech CSE AI ML', 'BBA', 'MBA'"
+          }
+        },
+        "required": [
+          "course"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_course_details",
+      "description": "Full verified details of one programme: duration, school, eligibility text, 2026 fees, careers.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "Course name or id as the student said it, e.g. 'B.Tech CSE AI ML', 'BBA', 'MBA'"
+          }
+        },
+        "required": [
+          "course"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_eligibility_requirements",
+      "description": "Official eligibility text and entrance requirements for a programme.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "Course name or id as the student said it, e.g. 'B.Tech CSE AI ML', 'BBA', 'MBA'"
+          }
+        },
+        "required": [
+          "course"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_fee_details",
+      "description": "Official 2026 fee schedule for a programme: 1st semester, total, average per year (calculated).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "Course name or id as the student said it, e.g. 'B.Tech CSE AI ML', 'BBA', 'MBA'"
+          }
+        },
+        "required": [
+          "course"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_handoff_context",
+      "description": "Specialist only: fetch the full context packet passed by the primary counsellor (profile, transcript, unresolved issue).",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_hostel_information",
+      "description": "Verified hostel and food facts; hostel fees are not officially published.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_knowledge",
+      "description": "Search the verified knowledge base. Each item carries its verification status \u2014 say 'unverified' when it is.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_placement_information",
+      "description": "Placement information with verification status. Never present unverified numbers as fact.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "Course name or id as the student said it, e.g. 'B.Tech CSE AI ML', 'BBA', 'MBA'"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_scholarship_information",
+      "description": "Scholarships the student appears to qualify for under the official 2026-27 policy, with calculated amounts where the base is stated.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course": {
+            "type": "string",
+            "description": "Course name or id as the student said it, e.g. 'B.Tech CSE AI ML', 'BBA', 'MBA'"
+          },
+          "qualification": {
+            "type": "string",
+            "enum": [
+              "class12",
+              "graduate",
+              "diploma",
+              "postgraduate"
+            ]
+          },
+          "stream": {
+            "type": "string",
+            "enum": [
+              "science",
+              "commerce",
+              "arts"
+            ]
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Class 12 subjects, lowercase, e.g. ['physics','chemistry','mathematics']"
+          },
+          "marks_12": {
+            "type": "number",
+            "description": "Class 12 aggregate percentage"
+          },
+          "marks_ug": {
+            "type": "number",
+            "description": "Graduation aggregate percentage"
+          },
+          "ug_degree": {
+            "type": "string",
+            "description": "Degree and subject, e.g. 'bsc physics', 'bcom', 'btech cse'"
+          },
+          "subject_marks": {
+            "type": "object",
+            "description": "Per-subject percentages, e.g. {'mathematics': 62}"
+          },
+          "entrance_scores": {
+            "type": "object",
+            "description": "Optional: jee_main_rank, wbjee_rank, cat_percentile, mat_percentile, auat_percent, clat_score, gate_score"
+          },
+          "open_schooling": {
+            "type": "boolean"
+          },
+          "jee_main_rank": {
+            "type": "number"
+          },
+          "wbjee_rank": {
+            "type": "number"
+          },
+          "auat_percent": {
+            "type": "number"
+          },
+          "cat_percentile": {
+            "type": "number"
+          },
+          "mat_percentile": {
+            "type": "number"
+          },
+          "clat_score": {
+            "type": "number"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_student_profile",
+      "description": "Everything already known about this student in this conversation. Check before asking a question.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "get_transport_information",
+      "description": "Transport availability. Official routes are not published; returns what is known.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "recommend_courses",
+      "description": "Rank 3-5 suitable programmes using eligibility, interests, career goal and budget. Pass whatever is known.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "career_goal": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "UG",
+              "PG",
+              "Diploma"
+            ]
+          },
+          "budget_amount": {
+            "type": "number",
+            "description": "Rupees"
+          },
+          "similar_to": {
+            "type": "string",
+            "description": "Optional course to find alternatives close to"
+          },
+          "budget_period": {
+            "type": "string",
+            "enum": [
+              "year",
+              "semester",
+              "total"
+            ]
+          },
+          "qualification": {
+            "type": "string",
+            "enum": [
+              "class12",
+              "graduate",
+              "diploma",
+              "postgraduate"
+            ]
+          },
+          "stream": {
+            "type": "string",
+            "enum": [
+              "science",
+              "commerce",
+              "arts"
+            ]
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Class 12 subjects, lowercase, e.g. ['physics','chemistry','mathematics']"
+          },
+          "marks_12": {
+            "type": "number",
+            "description": "Class 12 aggregate percentage"
+          },
+          "marks_ug": {
+            "type": "number",
+            "description": "Graduation aggregate percentage"
+          },
+          "ug_degree": {
+            "type": "string",
+            "description": "Degree and subject, e.g. 'bsc physics', 'bcom', 'btech cse'"
+          },
+          "subject_marks": {
+            "type": "object",
+            "description": "Per-subject percentages, e.g. {'mathematics': 62}"
+          },
+          "entrance_scores": {
+            "type": "object",
+            "description": "Optional: jee_main_rank, wbjee_rank, cat_percentile, mat_percentile, auat_percent, clat_score, gate_score"
+          },
+          "open_schooling": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "save_call_summary",
+      "description": "Save the end-of-conversation summary and outcome.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "next_steps": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "save_conversation",
+      "description": "Persist the transcript and state of this conversation.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "save_transfer_event",
+      "description": "Persist a transfer event (called automatically by transfer_to_core_admissions_agent).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reason_code": {
+            "type": "string"
+          },
+          "unresolved_issue": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "search_courses",
+      "description": "Search Adamas programmes by keyword, level or interest. Returns ids and names.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "UG",
+              "PG",
+              "Diploma",
+              "PG Diploma"
+            ]
+          },
+          "school": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "transfer_to_core_admissions_agent",
+      "description": "Record an approved transfer and build the context packet for the specialist. Only after evaluate_escalation returned should_escalate=true.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reason_code": {
+            "type": "string"
+          },
+          "unresolved_issue": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason_code",
+          "unresolved_issue"
+        ]
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "async": false,
+    "function": {
+      "name": "update_student_profile",
+      "description": "Save facts the student shared (marks, subjects, interests, name...) so they are never asked again.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "qualification": {
+            "type": "string",
+            "enum": [
+              "class12",
+              "graduate",
+              "diploma",
+              "postgraduate"
+            ]
+          },
+          "stream": {
+            "type": "string",
+            "enum": [
+              "science",
+              "commerce",
+              "arts"
+            ]
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Class 12 subjects, lowercase, e.g. ['physics','chemistry','mathematics']"
+          },
+          "marks_12": {
+            "type": "number",
+            "description": "Class 12 aggregate percentage"
+          },
+          "marks_ug": {
+            "type": "number",
+            "description": "Graduation aggregate percentage"
+          },
+          "ug_degree": {
+            "type": "string",
+            "description": "Degree and subject, e.g. 'bsc physics', 'bcom', 'btech cse'"
+          },
+          "subject_marks": {
+            "type": "object",
+            "description": "Per-subject percentages, e.g. {'mathematics': 62}"
+          },
+          "entrance_scores": {
+            "type": "object",
+            "description": "Optional: jee_main_rank, wbjee_rank, cat_percentile, mat_percentile, auat_percent, clat_score, gate_score"
+          },
+          "open_schooling": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "career_goal": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "gap_years": {
+            "type": "number"
+          },
+          "user_type": {
+            "type": "string",
+            "enum": [
+              "student",
+              "parent",
+              "applicant",
+              "existing_student",
+              "other"
+            ]
+          },
+          "budget_amount": {
+            "type": "number"
+          },
+          "budget_period": {
+            "type": "string"
+          },
+          "concern": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    "server": {
+      "url": "https://adamas-counsellor-api.onrender.com/api/vapi/tools",
+      "timeoutSeconds": 20
+    },
+    "messages": [
+      {
+        "type": "request-start",
+        "blocking": false,
+        "content": ""
+      }
+    ]
+  }
+]

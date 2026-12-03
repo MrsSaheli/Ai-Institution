@@ -1,0 +1,11 @@
+{
+  "name": "Adamas Admissions",
+  "members": [
+    {
+      "assistantId": "<primary assistant id>"
+    },
+    {
+      "assistantId": "<specialist assistant id>"
+    }
+  ]
+}
