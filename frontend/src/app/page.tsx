@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type SessionView, type Turn } from "@/lib/api";
 
 type Line = { who: "me" | "primary" | "specialist" | "event"; text: string; meta?: Partial<Turn> };
-type Config = { voice: { available: boolean; public_key: string | null; assistant_id: string | null }; llm_text_mode: boolean; store: string };
+type Config = { voice: { available: boolean; public_key: string | null; assistant_id: string | null }; store: string };
 type VapiLike = { stop: () => void; on: (e: string, cb: (...a: any[]) => void) => void; setMuted: (m: boolean) => void; isMuted: () => boolean };
 
 const STARTERS = [
@@ -40,7 +40,6 @@ export default function Talk() {
   const [err, setErr] = useState<string | null>(null);
   const [state, setState] = useState<SessionView | null>(null);
   const [last, setLast] = useState<Turn | null>(null);
-  const [mode, setMode] = useState<"engine" | "llm">("engine");
   const [voice, setVoice] = useState<"off" | "connecting" | "live">("off");
   const [speaking, setSpeaking] = useState(false);
   const [level, setLevel] = useState(0);
@@ -76,7 +75,7 @@ export default function Talk() {
     try {
       const id = sid || (await begin("text"));
       setLines((l) => [...l, { who: "me", text: t }]);
-      const r = await api<Turn & { state: SessionView }>(`/api/sessions/${id}/messages`, { json: { text: t, mode } });
+      const r = await api<Turn & { state: SessionView }>(`/api/sessions/${id}/messages`, { json: { text: t } });
       const add: Line[] = [];
       r.replies.forEach((x, i) => {
         if (i > 0 && x.agent === "specialist" && r.replies[i - 1].agent === "primary") add.push({ who: "event", text: `Your enquiry needs admissions-office follow-up. ${r.transfer?.reason || ""}` });
@@ -161,11 +160,6 @@ export default function Talk() {
               <p className="text-slate">Voice needs Vapi keys on the server (see README). Typing below uses the same counsellor, tools and data.</p>
             )}
           </div>
-          {cfg?.llm_text_mode && (
-            <label className="flex items-center gap-2 text-sm text-slate">
-              <input type="checkbox" checked={mode === "llm"} onChange={(e) => setMode(e.target.checked ? "llm" : "engine")} /> Use LLM for typed replies
-            </label>
-          )}
         </div>
 
         <div className="mt-4 min-h-[340px] space-y-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-7" aria-live="polite">
