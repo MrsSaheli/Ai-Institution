@@ -407,7 +407,7 @@ def main() -> None:
             print("=" * 65)
 
     except httpx.RequestError as exc:
-        print("\\nNETWORK ERROR:")
+        print("\nNETWORK ERROR:")
         print(str(exc))
         raise SystemExit(1)
 
